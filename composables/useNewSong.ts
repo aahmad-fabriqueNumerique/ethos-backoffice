@@ -149,6 +149,20 @@ export const useNewSong = (songId?: string) => {
         )
         .optional()
         .default([]),
+      urls_audios_comdt: z
+        .array(
+          z
+            .string()
+            .transform((val) =>
+              val.trim() === "" ? undefined : normalizeArchiveOrgUrl(val)
+            )
+            .optional()
+            .refine((val) => !val || isComdtOrArchiveAudioUrl(val), {
+              message: "invalid_comdt_audio_url",
+            })
+        )
+        .optional()
+        .default([]),
       urls_musique: z
         .array(
           z
@@ -422,6 +436,13 @@ export const useNewSong = (songId?: string) => {
 
         if (Array.isArray(formValues.web_urls) && !values.web_urls) {
           updatePayload.web_urls = deleteField();
+        }
+
+        if (
+          Array.isArray(formValues.urls_audios_comdt) &&
+          !values.urls_audios_comdt
+        ) {
+          updatePayload.urls_audios_comdt = deleteField();
         }
 
         // 1. Update the song document

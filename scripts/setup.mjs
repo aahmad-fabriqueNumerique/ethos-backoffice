@@ -233,22 +233,60 @@ const ok = (msg) => stdout.write(`  ${green("✔")} ${msg}\n`);
 const ko = (msg) => stdout.write(`  ${red("✖")} ${msg}\n`);
 const warn = (msg) => stdout.write(`  ${yellow("!")} ${msg}\n`);
 
+/** Affiche un bloc d'aide (étapes pour retrouver une valeur). */
+function showHelp(lines = []) {
+  for (const line of lines) stdout.write(`  ${dim(line)}\n`);
+}
+
 async function promptVars(vars) {
   for (const v of vars) {
+    stdout.write("\n");
+    showHelp(v.help);
     env[v.key] = await ask(v.label, { def: get(v.key), secret: v.secret });
   }
 }
+
+const FIREBASE_WEB_CONFIG_HELP = [
+  "Console Firebase (console.firebase.google.com) → choisir le projet",
+  "→ ⚙ Paramètres du projet → onglet Général → « Vos applications ».",
+  "Sélectionner l'application Web (icône </>) ; sinon « Ajouter une application » → Web.",
+  "→ section « SDK setup and configuration » → option « Config » : copier la valeur de",
+];
 
 const services = [
   {
     id: "firebase-client",
     label: "Firebase (client)",
     vars: [
-      { key: "NUXT_PUBLIC_FIREBASE_API_KEY", label: "API key", secret: true },
-      { key: "NUXT_PUBLIC_FIREBASE_AUTH_DOMAIN", label: "Auth domain" },
-      { key: "NUXT_PUBLIC_FIREBASE_PROJECT_ID", label: "Project ID" },
-      { key: "NUXT_PUBLIC_FIREBASE_STORAGE_BUCKET", label: "Storage bucket" },
-      { key: "NUXT_PUBLIC_FIREBASE_APP_ID", label: "App ID" },
+      {
+        key: "NUXT_PUBLIC_FIREBASE_API_KEY",
+        label: "API key",
+        secret: true,
+        help: [...FIREBASE_WEB_CONFIG_HELP, "« apiKey »."],
+      },
+      {
+        key: "NUXT_PUBLIC_FIREBASE_AUTH_DOMAIN",
+        label: "Auth domain",
+        help: ["Même écran que l'API key : « authDomain » (<project-id>.firebaseapp.com)."],
+      },
+      {
+        key: "NUXT_PUBLIC_FIREBASE_PROJECT_ID",
+        label: "Project ID",
+        help: ["Même écran : « projectId » (aussi affiché en haut de Paramètres du projet)."],
+      },
+      {
+        key: "NUXT_PUBLIC_FIREBASE_STORAGE_BUCKET",
+        label: "Storage bucket",
+        help: [
+          "Même écran : « storageBucket » (<project-id>.firebasestorage.app).",
+          "Le nom exact est aussi visible dans Build → Storage → Files.",
+        ],
+      },
+      {
+        key: "NUXT_PUBLIC_FIREBASE_APP_ID",
+        label: "App ID",
+        help: ["Même écran : « appId » (forme 1:123456789:web:abcdef…) de l'application Web."],
+      },
     ],
     async test() {
       let allOk = true;
@@ -286,6 +324,13 @@ const services = [
     id: "firebase-admin",
     label: "Firebase Admin (serveur)",
     async collect() {
+      stdout.write("\n");
+      showHelp([
+        "Console Firebase → ⚙ Paramètres du projet → onglet « Comptes de service ».",
+        "→ « Générer une nouvelle clé privée » → confirmer : un fichier .json est téléchargé.",
+        "Il contient project_id, client_email et private_key, lus automatiquement ici.",
+        "Le fichier donne un accès complet au projet : ne pas le committer, le supprimer après usage.",
+      ]);
       const file = await ask(
         "Chemin du JSON de compte de service (vide = saisie manuelle)",
       );
@@ -303,9 +348,27 @@ const services = [
         }
       }
       await promptVars([
-        { key: "FIREBASE_ADMIN_PROJECT_ID", label: "Project ID" },
-        { key: "FIREBASE_ADMIN_CLIENT_EMAIL", label: "Client email" },
-        { key: "FIREBASE_PRIVATE_KEY", label: "Private key (avec les \\n)", secret: true },
+        {
+          key: "FIREBASE_ADMIN_PROJECT_ID",
+          label: "Project ID",
+          help: ["Champ « project_id » du fichier JSON du compte de service."],
+        },
+        {
+          key: "FIREBASE_ADMIN_CLIENT_EMAIL",
+          label: "Client email",
+          help: [
+            "Champ « client_email » du JSON (firebase-adminsdk-…@<project-id>.iam.gserviceaccount.com).",
+          ],
+        },
+        {
+          key: "FIREBASE_PRIVATE_KEY",
+          label: "Private key (avec les \\n)",
+          secret: true,
+          help: [
+            "Champ « private_key » du JSON, de -----BEGIN PRIVATE KEY----- à -----END PRIVATE KEY-----,",
+            "en gardant les « \\n » littéraux (ne pas les remplacer par de vrais retours à la ligne).",
+          ],
+        },
       ]);
     },
     async test() {
@@ -367,9 +430,30 @@ const services = [
     id: "openagenda",
     label: "OpenAgenda",
     vars: [
-      { key: "OPENAGENDA_API_KEY", label: "API key", secret: true },
-      { key: "AGENDA_TRAD_UID", label: "UID agenda trad" },
-      { key: "LO_CALEN_DIARI_UID", label: "UID agenda Lo Calendiari" },
+      {
+        key: "OPENAGENDA_API_KEY",
+        label: "API key",
+        secret: true,
+        help: [
+          "Se connecter sur openagenda.com → menu du profil → Paramètres,",
+          "→ section « API » / « Clés d'API » : copier la clé (en créer une si besoin).",
+          "L'intitulé exact peut varier selon l'interface OpenAgenda.",
+        ],
+      },
+      {
+        key: "AGENDA_TRAD_UID",
+        label: "UID agenda trad",
+        help: [
+          "UID numérique de l'agenda « trad » : ouvrir l'agenda sur openagenda.com,",
+          "il figure dans l'URL d'administration (…/agendas/<UID>/…) et dans les paramètres de l'agenda.",
+          "Les agendas sont visibles dans « Mes agendas » du compte propriétaire.",
+        ],
+      },
+      {
+        key: "LO_CALEN_DIARI_UID",
+        label: "UID agenda Lo Calendiari",
+        help: ["Même méthode que l'UID de l'agenda trad, pour l'agenda « Lo Calendiari »."],
+      },
     ],
     async test() {
       const key = get("OPENAGENDA_API_KEY");
@@ -402,7 +486,16 @@ const services = [
   {
     id: "uploads",
     label: "Dossier d'upload temporaire",
-    vars: [{ key: "TMP_UPLOADS_DIR", label: "Dossier (vide = /tmp)" }],
+    vars: [
+      {
+        key: "TMP_UPLOADS_DIR",
+        label: "Dossier (vide = /tmp)",
+        help: [
+          "Dossier local où /api/upload-songs dépose les fichiers temporaires.",
+          "Rien à récupérer : choisir un dossier existant et accessible en écriture, ou laisser /tmp.",
+        ],
+      },
+    ],
     async test() {
       const dir = get("TMP_UPLOADS_DIR") || "/tmp";
       try {
@@ -414,6 +507,31 @@ const services = [
         ko(`${dir} : ${e.message}`);
         return false;
       }
+    },
+  },
+  {
+    id: "analytics",
+    label: "Google Analytics 4 (statistiques)",
+    vars: [
+      {
+        key: "ANALYTICS_PROPERTY_ID",
+        label: "Property ID GA4",
+        help: [
+          "analytics.google.com → ⚙ Admin → colonne « Propriété » → Détails de la propriété :",
+          "copier l'« ID de propriété » (nombre, ex. 123456789).",
+          "Puis Admin → Gestion des accès à la propriété → + : ajouter le client_email du compte",
+          "de service Firebase Admin avec le rôle « Lecteur », sinon le dashboard reste vide.",
+        ],
+      },
+    ],
+    async test() {
+      const id = get("ANALYTICS_PROPERTY_ID");
+      if (!/^\d+$/.test(id)) {
+        return ko("ANALYTICS_PROPERTY_ID doit être un nombre"), false;
+      }
+      ok(`Format valide (${id})`);
+      warn("Format vérifié uniquement : l'accès du compte de service n'est pas testé ici");
+      return true;
     },
   },
 ];
