@@ -509,22 +509,15 @@ watchEffect(() => {
 
     <!-- COMDT audio links -->
     <div class="w-full">
-      <h2 class="text-lg mb-2">
+      <h2 class="text-lg mb-2 flex items-center gap-2">
         {{ t("newSong.labels.comdtAudioUrl") }}
-        <a
-          :href="getComdtCatalogueSearchUrl(values.titre)"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-sm font-normal underline ml-2"
-        >
-          {{ t("newSong.labels.comdtCatalogueSearch") }}
-        </a>
+        <AudioSearchMenu :title="values.titre" />
       </h2>
       <div v-for="(_, index) in comdtAudioUrlsList" :key="index" class="flex items-end gap-2 mb-2">
         <Field v-slot="{ field, errorMessage }" :name="`urls_audios_comdt[${index}]`" class="flex-1">
           <span class="flex flex-col gap-y-2 w-full">
             <label :for="`comdt-audio-urls-${index}`">{{ t("newSong.labels.comdtAudioUrl") }} {{ index + 1 }}</label>
-            <small class="text-gray-500">Format : https://cataloguedoc.comdt.org/COMDT/&lt;id&gt;/&lt;n&gt;_&lt;n&gt;.mp3</small>
+            <small class="text-gray-500">Format : https://cataloguedoc.comdt.org/COMDT/&lt;id&gt;/&lt;n&gt;_&lt;n&gt;.mp3 ou https://archive.org/download/&lt;identifiant&gt;/&lt;fichier&gt;.mp3</small>
             <InputText :id="`comdt-audio-urls-${index}`" fluid v-bind="field" :invalid="!!errorMessage" :placeholder="t('newSong.placeholders.comdtAudioUrl')" />
             <Message v-if="errorMessage && field.value?.trim()" class="text-xs text-error" severity="error">
               {{ t(`songs.errors.${errorMessage}`) }}

@@ -153,9 +153,11 @@ export const useNewSong = (songId?: string) => {
         .array(
           z
             .string()
-            .transform((val) => (val.trim() === "" ? undefined : val))
+            .transform((val) =>
+              val.trim() === "" ? undefined : normalizeArchiveOrgUrl(val)
+            )
             .optional()
-            .refine((val) => !val || regexComdtAudioUrl.test(val), {
+            .refine((val) => !val || isComdtOrArchiveAudioUrl(val), {
               message: "invalid_comdt_audio_url",
             })
         )

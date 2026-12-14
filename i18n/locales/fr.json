@@ -200,7 +200,7 @@
       "invalid_context": "Le contexte n'est pas valide",
       "invalid_description": "La description n'est pas valide",
       "invalid_url": "L'URL n'est pas valide",
-      "invalid_comdt_audio_url": "L'URL doit être de la forme https://cataloguedoc.comdt.org/COMDT/123456789012/546_12.mp3",
+      "invalid_comdt_audio_url": "L'URL doit être un lien COMDT (https://cataloguedoc.comdt.org/COMDT/123456789012/546_12.mp3) ou Archive.org (https://archive.org/download/identifiant/fichier.mp3)",
       "invalid_music_url": "L'URL de la musique n'est pas valide",
       "required_song_type": "Un type de chant est requis",
       "invalid_song_type": "Le type de chant n'est pas valide",
@@ -239,8 +239,10 @@
       "description": "Description",
       "url": "URL du chant",
       "webUrl": "Liens web",
-      "comdtAudioUrl": "Liens audio COMDT",
+      "comdtAudioUrl": "Liens audio COMDT ou Archive.org",
       "comdtCatalogueSearch": "Rechercher ce chant dans le catalogue COMDT",
+      "archiveOrgSearch": "Rechercher ce chant sur Archive.org (mp3)",
+      "audioSearch": "Rechercher un enregistrement audio",
       "musicUrl": "URL de la musique",
       "archived": "Archivé"
     },
@@ -260,7 +262,7 @@
       "description": "Entrez une description du chant",
       "url": "Entrez l'URL du chant",
       "webUrl": "Entrez une URL de site web",
-      "comdtAudioUrl": "https://cataloguedoc.comdt.org/COMDT/197643591582/546_12.mp3",
+      "comdtAudioUrl": "https://cataloguedoc.comdt.org/COMDT/197643591582/546_12.mp3 ou https://archive.org/download/…",
       "musicUrl": "Entrez l'URL de la musique"
     }
   },

@@ -53,6 +53,7 @@ import { writeFile, unlink } from "fs/promises";
 import Papa, { type ParseError } from "papaparse";
 import { db } from "~/server/utils/firebaseAdmin";
 import { createSlugWithWords } from "~/utils/createSlug";
+import { normalizeArchiveOrgUrl } from "~/utils/comdtCatalogue";
 
 /**
  * Song data interface for type safety
@@ -635,7 +636,7 @@ function processData(data: any[]): ApiResponse {
         urls_audios_comdt:
           row["urls_audios_comdt"]
             ?.split(";")
-            .map((s: string) => s.trim())
+            .map((s: string) => normalizeArchiveOrgUrl(s.trim()))
             .filter(Boolean) || [],
 
         urls_musique:
